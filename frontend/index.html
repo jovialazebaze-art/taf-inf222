@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusBlog - API Management</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Latérale -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <span>NexusBlog</span>
+            </div>
+            <div class="logo-badge">v1.0</div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Tableau de bord</span>
+            </a>
+            <a href="#" class="nav-item" data-section="articles">
+                <i class="fas fa-newspaper"></i>
+                <span>Articles</span>
+                <span class="nav-badge" id="navArticlesCount">0</span>
+            </a>
+            <a href="#" class="nav-item" data-section="create">
+                <i class="fas fa-plus-circle"></i>
+                <span>Nouvel article</span>
+            </a>
+            <a href="#" class="nav-item" data-section="stats">
+                <i class="fas fa-chart-bar"></i>
+                <span>Statistiques</span>
+            </a>
+            <a href="#" class="nav-item" data-section="api">
+                <i class="fas fa-code"></i>
+                <span>Documentation API</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="api-status-compact">
+                <div class="status-dot" id="apiStatusDot"></div>
+                <span id="apiStatusText">Connexion...</span>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-astronaut"></i>
+                <span>Blog Manager</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <main class="main-content">
+        <!-- Section Tableau de bord -->
+        <div id="dashboard-section" class="content-section active">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Tableau de bord
+                </h1>
+                <p class="section-subtitle">Vue d'ensemble de votre blog</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalArticles">0</h3>
+                        <p>Articles publiés</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCategories">0</h3>
+                        <p>Catégories</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalAuthors">0</h3>
+                        <p>Auteurs uniques</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="recentActivity">0</h3>
+                        <p>Activité récente</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Derniers articles</h3>
+                        <button id="viewAllArticles" class="btn-text">Voir tout →</button>
+                    </div>
+                    <div id="recentArticlesList" class="recent-list"></div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Top catégories</h3>
+                    </div>
+                    <div id="topCategories" class="categories-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Articles -->
+        <div id="articles-section" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <i class="fas fa-newspaper"></i>
+                    Tous les articles
+                </h1>
+                <div class="header-actions">
+                    <button id="createArticleBtn" class="btn-primary-glow">
+                        <i class="fas fa-plus"></i>
+                        Nouvel article
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Barre de recherche et filtres -->
+            <div class="search-filters">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Rechercher un article...">
+                </div>
+                <div class="filters-wrapper">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">Toutes les catégories</option>
+                    </select>
+                    <select id="authorFilter" class="filter-select">
+                        <option value="">Tous les auteurs</option>
+                    </select>
+                    <button id="resetFiltersBtn" class="btn-outline">
+                        <i class="fas fa-undo"></i>
+                        Réinitialiser
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Liste des articles -->
+            <div id="articlesGrid" class="articles-grid-modern"></div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- Section Création/Édition -->
+        <div id="create-section" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title" id="formSectionTitle">
+                    <i class="fas fa-feather-alt"></i>
+                    Nouvel article
+                </h1>
+            </div>
+            
+            <div class="form-container">
+                <form id="blogForm">
+                    <input type="hidden" id="articleId">
+                    
+                    <div class="form-group-modern">
+                        <label for="titre">Titre de l'article</label>
+                        <input type="text" id="titre" placeholder="Un titre accrocheur..." required>
+                        <span class="input-hint">Minimum 3 caractères</span>
+                    </div>
+                    
+                    <div class="form-row-modern">
+                        <div class="form-group-modern">
+                            <label for="auteur">Auteur</label>
+                            <input type="text" id="auteur" placeholder="Votre nom" required>
+                        </div>
+                        <div class="form-group-modern">
+                            <label for="categorie">Catégorie</label>
+                            <input type="text" id="categorie" placeholder="Technologie, Design, ...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group-modern">
+                        <label for="tags">Tags</label>
+                        <input type="text" id="tags" placeholder="javascript, react, nodejs">
+                        <span class="input-hint">Séparés par des virgules</span>
+                    </div>
+                    
+                    <div class="form-group-modern">
+                        <label for="contenu">Contenu</label>
+                        <textarea id="contenu" rows="12" placeholder="Écrivez votre article ici..."></textarea>
+                        <span class="input-hint">Minimum 10 caractères</span>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary-glow" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            Publier l'article
+                        </button>
+                        <button type="button" id="cancelFormBtn" class="btn-outline">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section Statistiques -->
+        <div id="stats-section" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Statistiques avancées
+                </h1>
+            </div>
+            
+            <div class="stats-detailed">
+                <div class="stat-detailed-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Publication par mois</h3>
+                    <div id="monthlyChart" class="chart-bars"></div>
+                </div>
+                
+                <div class="stat-detailed-card">
+                    <h3><i class="fas fa-tag"></i> Répartition par catégorie</h3>
+                    <div id="categoryChart" class="chart-list"></div>
+                </div>
+                
+                <div class="stat-detailed-card">
+                    <h3><i class="fas fa-user-edit"></i> Top auteurs</h3>
+                    <div id="topAuthorsList" class="author-rank"></div>
+                </div>
+                
+                <div class="stat-detailed-card">
+                    <h3><i class="fas fa-hashtag"></i> Tags populaires</h3>
+                    <div id="popularTags" class="tags-cloud"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section API Documentation -->
+        <div id="api-section" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <i class="fas fa-code"></i>
+                    Documentation API
+                </h1>
+            </div>
+            
+            <div class="api-docs-container">
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <code>/api/articles</code>
+                        <button class="copy-btn" data-endpoint="/api/articles">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Récupérer tous les articles</p>
+                </div>
+                
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <code>/api/articles</code>
+                        <button class="copy-btn" data-endpoint="/api/articles">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Créer un nouvel article</p>
+                </div>
+                
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <code>/api/articles/:id</code>
+                        <button class="copy-btn" data-endpoint="/api/articles/:id">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Récupérer un article spécifique</p>
+                </div>
+                
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method put">PUT</span>
+                        <code>/api/articles/:id</code>
+                        <button class="copy-btn" data-endpoint="/api/articles/:id">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Modifier un article</p>
+                </div>
+                
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method delete">DELETE</span>
+                        <code>/api/articles/:id</code>
+                        <button class="copy-btn" data-endpoint="/api/articles/:id">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Supprimer un article</p>
+                </div>
+                
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <code>/api/articles/search?query=</code>
+                        <button class="copy-btn" data-endpoint="/api/articles/search?query=">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Rechercher des articles</p>
+                </div>
+                
+                <div class="api-endpoint">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <code>/health</code>
+                        <button class="copy-btn" data-endpoint="/health">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p>Vérifier l'état de l'API</p>
+                </div>
+                
+                <div class="api-info">
+                    <h4><i class="fas fa-info-circle"></i> Base URL</h4>
+                    <code class="base-url">http://localhost:3000</code>
+                    <p class="api-note">Tous les endpoints retournent des données au format JSON.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
